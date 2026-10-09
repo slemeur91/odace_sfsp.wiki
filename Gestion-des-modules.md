@@ -59,7 +59,7 @@ Choisir le module, puis modifier ses champs.
   <img src="images/menu-modification-module-2.png" alt="Modification d'un module, étape 2" width="49%" align="top">
 </p>
 
-- **Nom ou MAC seuls** : l'appareil est simplement mis à jour.
+- **Nom ou MAC seuls** : l'appareil est simplement mis à jour. Un changement de nom recharge l'intégration pour renommer aussi l'entité.
 - **Type ou UUID** : l'appareil et son entité sont supprimés, puis recréés. Aucune entité orpheline ne subsiste, mais l'identifiant d'entité et les automatisations qui s'y réfèrent sont à vérifier. Un changement de type recharge l'intégration.
 
 L'écran rappelle l'UUID actuel et son équivalent au format étiquette.

@@ -70,7 +70,15 @@ C'est normal. Chaque commande occupe le contrôleur environ 0,6 seconde et les e
 
 ### Tout est affiché éteint après un redémarrage
 
-L'intégration ne mémorise pas les états. Ils se rétablissent à la première trame de chaque module.
+Depuis la version 2.1.1, les lumières, prises, actionneurs et volets reprennent leur dernier état connu au redémarrage. Avec une version antérieure, les états se rétablissent à la première trame de chaque module.
+
+### L'état affiché ne correspond pas au module
+
+Home Assistant affiche le nouvel état dès l'envoi de la commande. Si le module n'a pas reçu la trame, sa prochaine annonce corrige l'affichage (depuis la version 2.1.1). Si l'écart persiste, le module n'émet plus : vérifier la portée.
+
+### Une commande affiche une erreur
+
+Depuis la version 2.1.1, une commande qui n'a pas pu être émise (interface Bluetooth absente, service ESPHome introuvable, clé invalide) affiche une erreur au lieu de changer l'état en silence. Le détail est dans les journaux.
 
 ### La position du volet est inconnue
 

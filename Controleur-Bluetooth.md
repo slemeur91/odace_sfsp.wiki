@@ -39,7 +39,7 @@ L'intégration liste les adaptateurs détectés avec leur adresse MAC, typiqueme
 Sous Linux, un adaptateur peut être renuméroté (`hci0` devient `hci1`) après un redémarrage ou un rebranchement USB. L'intégration gère ce cas sans intervention :
 
 - au démarrage, elle vérifie que l'interface configurée répond ;
-- sinon, elle bascule sur une interface opérationnelle, en priorité celle qui porte l'adresse MAC enregistrée, et met la configuration à jour ;
+- sinon, elle bascule sur une interface opérationnelle, en priorité celle de l'adaptateur physique choisi (reconnu par sa propre adresse MAC, même si une autre adresse a été saisie dans les Paramètres avancés), et met la configuration à jour ;
 - avant chaque envoi, elle vérifie que l'interface existe toujours.
 
 Un avertissement `n'est pas opérationnelle (DOWN ou disparue) → basculement sur hciX` apparaît alors dans les journaux.
@@ -72,9 +72,8 @@ Si aucun appareil ESPHome n'est configuré dans Home Assistant, l'ajout s'interr
 
 Depuis **Paramètres → Appareils et services → Schneider Odace SFSP → Configurer**, l'entrée **Modifier le contrôleur Bluetooth** (ou **Modifier la configuration ESPHome API**) permet de sélectionner un autre adaptateur, un autre ESP32 ou un autre service. L'intégration se recharge ensuite.
 
-Le changement remplace l'adresse MAC enregistrée par celle du nouveau contrôleur. Les modules déjà associés ne reconnaissent alors plus les commandes. Deux solutions :
+Depuis la version 2.1.1, le changement **conserve l'adresse MAC enregistrée**, celle qui signe les trames : les modules déjà associés continuent d'obéir au nouveau contrôleur, sans réassociation. C'est le même mécanisme que pour la [migration depuis Jeedom](Migration-depuis-Jeedom). Seule une adresse encore vide ou égale à `00:00:00:00:00:00` est remplacée par celle du nouveau contrôleur.
 
-- **Conserver l'association** : remettre l'ancienne adresse MAC dans les [Paramètres avancés](Parametres-avances#clé-jeedom-et-mac-du-contrôleur). C'est le même mécanisme que pour la [migration depuis Jeedom](Migration-depuis-Jeedom).
-- **Repartir du nouveau contrôleur** : réassocier chaque module commandable, voir [Gestion des modules](Gestion-des-modules#réassocier-un-module).
+Pour repartir de l'adresse du nouveau contrôleur, la saisir dans les [Paramètres avancés](Parametres-avances#clé-jeedom-et-mac-du-contrôleur), puis réassocier chaque module commandable, voir [Gestion des modules](Gestion-des-modules#réassocier-un-module).
 
 Les interrupteurs (`switch`) ne sont pas concernés : ils émettent sans être associés au contrôleur.

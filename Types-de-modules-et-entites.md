@@ -57,7 +57,9 @@ Une scène n'est pas un module physique : c'est un identifiant de **8 caractère
 2. Choisir un module `dcl`, `shutter` ou `generic` déjà enregistré, et le type de scènes à rechercher.
 3. Home Assistant interroge le module, qui répond avec les scènes qu'il connaît (trois au plus par type). Une entité est créée pour chaque scène nouvelle.
 
-C'est la méthode du plugin Jeedom. Une scène peut aussi être ajoutée à la main avec son identifiant de 8 caractères ; son type se règle ensuite dans **Modifier un module**.
+<img src="images/rechercher-scenes.png" alt="Rechercher les scènes d'un module" width="480">
+
+L'écran suivant affiche les scènes annoncées par le module et le nombre de scènes créées. C'est la méthode du plugin Jeedom. Une scène peut aussi être ajoutée à la main avec son identifiant de 8 caractères ; son type se règle ensuite dans **Modifier un module**.
 
 Ce type n'a pas été testé sur du matériel réel. Jusqu'à la version 2.1.0, les scènes ne pouvaient pas être envoyées : leur identifiant était limité à 6 caractères.
 

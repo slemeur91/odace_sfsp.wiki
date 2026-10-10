@@ -22,7 +22,7 @@ Tout se passe dans **Paramètres → Appareils et services → Schneider Odace S
 
 <img src="images/menu-ajout-module.png" alt="Ajout d'un module" width="480">
 
-L'entité est créée immédiatement. Pour les modules commandables (`dcl`, `generic`, `shutter`, `plug`), la trame d'association est envoyée automatiquement tant que le module clignote encore.
+L'entité est créée immédiatement. Pour les modules commandables (`dcl`, `generic`, `shutter`, `plug`), la trame d'association est envoyée automatiquement tant que le module clignote encore. S'il a cessé de clignoter, appuyer à nouveau sur son bouton dans les 30 minutes : la trame part à l'appui, voir [Réassocier un module](#réassocier-un-module).
 
 Si la liste est vide, l'écran a été ouvert avant l'appui ou plus de 60 secondes après. Fermer la fenêtre, appuyer à nouveau sur le module et rouvrir.
 
@@ -55,6 +55,8 @@ Un module est « à associer » pendant 30 minutes :
 Pendant ce délai, un appui sur le bouton du module déclenche l'envoi de la trame. Dès que le module répond « associé », il n'est plus « à associer » : un appui ultérieur, par exemple pour lui associer un interrupteur sans fil, ne touche plus à son association avec Home Assistant.
 
 Si le module était encore associé (supprimé de Home Assistant sans désappairage, puis rajouté), la trame le désassocie. Une alerte « Module Odace … désassocié » apparaît dans **Paramètres → Réparations** : appuyer une seconde fois sur son bouton le réassocie et lève l'alerte.
+
+<img src="images/reassocier-module.png" alt="Réassocier un module" width="480">
 
 L'action [`odace_sfsp.bind_device`](Services#bind_device) envoie toujours la trame immédiatement, pendant que le module est en mode apprentissage.
 

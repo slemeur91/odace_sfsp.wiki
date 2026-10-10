@@ -45,7 +45,7 @@ Deux questions suffisent à orienter la plupart des diagnostics :
 
 Le module ne reconnaît pas le contrôleur.
 
-- Le module n'est pas associé : appuyer sur son bouton, ou appeler [`odace_sfsp.bind_device`](Services#bind_device). Voir [Réassocier un module](Gestion-des-modules#réassocier-un-module).
+- Le module n'est pas associé : utiliser **Configurer → Réassocier un module**, puis appuyer sur son bouton. Voir [Réassocier un module](Gestion-des-modules#réassocier-un-module).
 - La MAC du contrôleur est fausse ou vaut `00:00:00:00:00:00` : la corriger dans les [Paramètres avancés](Parametres-avances#clé-jeedom-et-mac-du-contrôleur).
 - La clé a changé depuis l'association, ou ne correspond pas à celle de Jeedom.
 - Le contrôleur a été remplacé : voir [Changer de contrôleur](Controleur-Bluetooth#changer-de-contrôleur).

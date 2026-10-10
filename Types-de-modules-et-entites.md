@@ -47,15 +47,25 @@ Entité `cover` de classe volet. La position suit la convention Home Assistant :
 
 ## `scene` : scène
 
-Entité `scene`. L'activer envoie la commande de scène aux modules concernés. Les scènes sont créées de type « personnalisée » ; le type « Schneider » n'est pas réglable depuis l'interface.
+Entité `scene`. L'activer envoie la commande de scène aux modules concernés.
 
-Ce type n'a pas été testé.
+Une scène n'est pas un module physique : c'est un identifiant de **8 caractères hexadécimaux** mémorisé par les modules, de type « personnalisée » ou « Schneider ».
+
+### Retrouver les scènes (depuis la version 2.1.1)
+
+1. **Configurer → Rechercher les scènes d'un module**.
+2. Choisir un module `dcl`, `shutter` ou `generic` déjà enregistré, et le type de scènes à rechercher.
+3. Home Assistant interroge le module, qui répond avec les scènes qu'il connaît (trois au plus par type). Une entité est créée pour chaque scène nouvelle.
+
+C'est la méthode du plugin Jeedom. Une scène peut aussi être ajoutée à la main avec son identifiant de 8 caractères ; son type se règle ensuite dans **Modifier un module**.
+
+Ce type n'a pas été testé sur du matériel réel. Jusqu'à la version 2.1.0, les scènes ne pouvaient pas être envoyées : leur identifiant était limité à 6 caractères.
 
 ## Comportement des états
 
 - **Mise à jour immédiate** : après une commande, l'entité prend tout de suite le nouvel état, que la trame du module vient ensuite confirmer.
-- **Après un redémarrage** : les lumières et commutateurs sont affichés éteints, et la position des volets est inconnue, jusqu'à la première trame reçue du module.
-- **Pas de retour d'erreur** : une commande non reçue par le module n'est pas détectée. Si l'état affiché ne correspond pas à la réalité, voir [Dépannage et FAQ](Depannage-et-FAQ).
+- **Après un redémarrage** : depuis la version 2.1.1, les lumières, commutateurs et volets reprennent leur dernier état connu, que la première trame du module vient ensuite confirmer.
+- **Commande non émise** : depuis la version 2.1.1, une commande qui n'a pas pu partir affiche une erreur. Une commande émise mais non reçue par le module n'est pas détectée ; la prochaine annonce du module corrige l'état affiché. Voir [Dépannage et FAQ](Depannage-et-FAQ).
 
 ## Choisir le bon type
 

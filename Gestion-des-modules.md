@@ -9,6 +9,8 @@ Tout se passe dans **Paramètres → Appareils et services → Schneider Odace S
 | Ajouter un module | Associer un nouveau module |
 | Modifier un module | Changer le nom, le type, l'UUID ou la MAC |
 | Supprimer un module | Retirer un module, avec ou sans désappairage |
+| Réassocier un module | Renvoyer la trame d'association à un module qui n'obéit plus, voir [Réassocier un module](#réassocier-un-module) |
+| Rechercher les scènes d'un module | Créer les scènes mémorisées par un module, voir [Types de modules et entités](Types-de-modules-et-entites#scene--scène) |
 | Modifier le contrôleur Bluetooth | Voir [Contrôleur Bluetooth](Controleur-Bluetooth#changer-de-contrôleur) |
 | Paramètres avancés | Voir [Paramètres avancés](Parametres-avances) |
 
@@ -43,10 +45,18 @@ Pour ajouter beaucoup de modules d'un coup, utiliser l'[import](Parametres-avanc
 
 ### Réassocier un module
 
-Un module commandable connu de l'intégration se réassocie de deux façons :
+La trame d'association est une **bascule** : elle associe un module libre, mais désassocie un module déjà associé. Depuis la version 2.1.1, l'intégration ne l'envoie donc plus à chaque appui sur le bouton d'un module connu, mais seulement à un module « à associer ».
 
-- **Appuyer sur son bouton** : dès que le module repasse en mode apprentissage, l'intégration lui renvoie la trame d'association. C'est aussi ce qui se produit après une réinitialisation du module.
-- **Appeler l'action** [`odace_sfsp.bind_device`](Services#bind_device) avec son UUID, pendant que le module est en mode apprentissage.
+Un module est « à associer » pendant 30 minutes :
+
+- après son ajout par **Ajouter un module** ;
+- après **Configurer → Réassocier un module**, à utiliser pour un module réinitialisé ou qui n'obéit plus.
+
+Pendant ce délai, un appui sur le bouton du module déclenche l'envoi de la trame. Dès que le module répond « associé », il n'est plus « à associer » : un appui ultérieur, par exemple pour lui associer un interrupteur sans fil, ne touche plus à son association avec Home Assistant.
+
+Si le module était encore associé (supprimé de Home Assistant sans désappairage, puis rajouté), la trame le désassocie. Une alerte « Module Odace … désassocié » apparaît dans **Paramètres → Réparations** : appuyer une seconde fois sur son bouton le réassocie et lève l'alerte.
+
+L'action [`odace_sfsp.bind_device`](Services#bind_device) envoie toujours la trame immédiatement, pendant que le module est en mode apprentissage.
 
 Les interrupteurs (`switch`) ne s'associent pas : ils ne font qu'émettre.
 
@@ -80,10 +90,17 @@ Choisir le module, puis le mode de suppression.
 
 ### Déroulement du désappairage
 
-1. Valider l'option, puis **appuyer sur le bouton physique du module dans les 60 secondes**.
-2. L'intégration envoie la trame de désappairage.
-3. Le module confirme, et l'appareil est supprimé de Home Assistant.
+1. Valider l'option. Un écran d'attente s'affiche : **appuyer une fois sur le bouton physique du module dans les 60 secondes**.
+2. L'intégration envoie une seule trame de désappairage et attend la réponse du module, 15 secondes au plus.
+3. L'écran affiche le résultat.
 
-Sans confirmation du module dans les 15 secondes qui suivent l'envoi, la suppression est forcée. Sans appui dans les 60 secondes, le désappairage est annulé et le module reste en place.
+| Résultat | Conséquence |
+|----------|-------------|
+| Le module confirme le désappairage | L'appareil est supprimé de Home Assistant |
+| Le module répond « associé » | Il n'était pas associé et vient de l'être : il est conservé. Relancer le désappairage et appuyer de nouveau |
+| Pas de réponse du module | Le module est conservé. Rapprocher le contrôleur ou réessayer |
+| Pas d'appui dans les 60 secondes | Le désappairage est annulé, le module est conservé |
+
+Le module n'est jamais supprimé sans confirmation de sa part. Le désappairage n'est proposé que pour les modules commandables (`dcl`, `shutter`, `plug`, `generic`).
 
 Si le bouton n'est pas accessible, faire une réinitialisation longue du module (10 secondes), puis le supprimer avec l'option **Supprimer de HA uniquement**.

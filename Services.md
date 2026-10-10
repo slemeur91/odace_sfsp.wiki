@@ -62,7 +62,7 @@ Ajoute un module à partir de ses caractéristiques.
 
 | Champ | Requis | Description |
 |-------|--------|-------------|
-| `uuid` | Oui | UUID du module |
+| `uuid` | Oui | UUID du module : 6 caractères hexadécimaux, 8 pour une scène |
 | `model` | Oui | `dcl`, `switch`, `shutter`, `generic`, `plug` ou `scene` |
 | `name` | Oui | Nom de l'appareil |
 | `mac` | Non | Adresse MAC BLE du module |

@@ -59,6 +59,8 @@ Le module ne reconnaît pas le contrôleur.
 
 L'interface `hci` a probablement été renumérotée. L'intégration bascule seule sur la bonne interface et le signale par un avertissement `basculement sur hciX`. Si ce n'est pas le cas, resélectionner l'adaptateur via **Configurer → Modifier le contrôleur Bluetooth**, puis vérifier la MAC dans les paramètres avancés.
 
+Si le problème persiste, essayer la méthode d'émission **Noyau Linux** dans les [Paramètres avancés](Parametres-avances#méthode-démission) : elle ne dépend pas de `hcitool` et lit l'état de l'adaptateur directement auprès du noyau.
+
 ### Un module ne répond que de temps en temps
 
 - Portée insuffisante : rapprocher le contrôleur, ou passer à un ESP32 placé près des modules.

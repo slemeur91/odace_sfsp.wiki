@@ -44,9 +44,15 @@ Sous Linux, un adaptateur peut être renuméroté (`hci0` devient `hci1`) après
 
 Un avertissement `n'est pas opérationnelle (DOWN ou disparue) → basculement sur hciX` apparaît alors dans les journaux.
 
+Si l'interface est présente mais éteinte et qu'aucune autre ne répond, l'intégration tente de la rallumer, une fois par minute au plus, puis rejoue la commande.
+
 ### Bluetooth 4 et Bluetooth 5
 
 Les contrôleurs Bluetooth 5 refusent les commandes d'émission historiques une fois passés en mode étendu. L'intégration tente donc d'abord l'émission étendue, puis se replie sur les commandes Bluetooth 4 si le contrôleur la refuse. Aucun réglage n'est nécessaire.
+
+### Méthode d'émission
+
+Par défaut, l'intégration émet avec l'outil `hcitool`, comme le plugin Jeedom dont elle est issue. Depuis la version 2.2.0, une seconde méthode, **Noyau Linux**, est proposée à titre expérimental : elle n'interrompt pas l'écoute Bluetooth de Home Assistant et ne dépend plus de `hcitool`. Elle se choisit dans les [Paramètres avancés](Parametres-avances#méthode-démission).
 
 ### Commandes simultanées
 

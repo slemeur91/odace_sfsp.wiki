@@ -4,16 +4,17 @@ Accès : **Paramètres → Appareils et services → Schneider Odace SFSP → Co
 
 <img src="images/menu-parametre-avance.png" alt="Menu Paramètres avancés" width="480">
 
-## Clé Jeedom et MAC du contrôleur
+## Clé Jeedom, MAC du contrôleur et méthode d'émission
 
-Ces deux valeurs servent à signer les trames envoyées aux modules. Un module associé n'obéit qu'aux trames signées avec la clé et la MAC en vigueur au moment de son association.
+La clé et la MAC servent à signer les trames envoyées aux modules. Un module associé n'obéit qu'aux trames signées avec la clé et la MAC en vigueur au moment de son association.
 
-<img src="images/menu-cle-jeedom-mac.png" alt="Clé Jeedom et MAC du contrôleur" width="480">
+<img src="images/menu-cle-jeedom-mac.png" alt="Clé Jeedom, MAC du contrôleur et méthode d'émission" width="480">
 
 | Champ | Description |
 |-------|-------------|
 | Clé Jeedom | Clé d'association de 24 caractères hexadécimaux. Générée aléatoirement à l'ajout de l'intégration. |
 | MAC du contrôleur BLE | Adresse utilisée pour signer les trames, au format `AA:BB:CC:DD:EE:FF`. Lue automatiquement sur l'adaptateur ou l'ESP32. |
+| Méthode d'émission | `hcitool` ou `Noyau Linux`. Affiché seulement pour un contrôleur Bluetooth local. Voir [ci-dessous](#méthode-démission). |
 
 L'écran affiche les valeurs actuelles. Un champ laissé vide n'est pas modifié. L'intégration se recharge après validation.
 
@@ -29,6 +30,25 @@ L'écran affiche les valeurs actuelles. Un champ laissé vide n'est pas modifié
 La MAC saisie n'a pas besoin d'être celle de l'adaptateur réellement branché : c'est ce qui permet de changer de matériel sans réassocier.
 
 Modifier la clé alors que des modules sont déjà associés impose de les réassocier tous. Noter la clé en lieu sûr : elle est indispensable pour restaurer une installation.
+
+### Méthode d'émission
+
+Ce réglage ne concerne que le [mode local](Controleur-Bluetooth#mode-local-hci). Il n'apparaît pas en mode ESPHome.
+
+| Méthode | Fonctionnement |
+|---------|----------------|
+| `hcitool` (par défaut) | Méthode d'origine, héritée du plugin Jeedom. L'intégration envoie des commandes directement à l'adaptateur, en coupant l'écoute Bluetooth de Home Assistant le temps de l'émission (environ 0,6 seconde). |
+| `Noyau Linux` (expérimentale, depuis la version 2.2.0) | L'intégration confie la trame au noyau, par le canal que BlueZ utilise lui-même. L'écoute n'est pas interrompue, le noyau choisit seul entre Bluetooth 4 et Bluetooth 5, et l'outil `hcitool` n'est plus nécessaire. |
+
+Avec la méthode Noyau Linux :
+
+- si l'émission échoue, la commande est rejouée par `hcitool` et un avertissement `émission par le noyau en échec, repli sur hcitool` apparaît dans les journaux ;
+- l'état de l'interface est lu par le noyau, qui sert aussi à la rallumer si elle est éteinte ;
+- l'annonce est émise avec une adresse aléatoire, ce que les modules acceptent.
+
+La méthode Noyau Linux a été validée sur des modules `dcl`, avec un adaptateur USB Bluetooth 4. Elle a vocation à devenir la méthode par défaut : les retours sont les bienvenus, sur d'autres modules et d'autres adaptateurs, par une [issue](https://github.com/slemeur91/odace_sfsp/issues). Le service [`test_send`](Services#test_send) fournit la trace à joindre.
+
+Changer de méthode recharge l'intégration. Les associations ne sont pas touchées.
 
 ## Export et import des modules
 

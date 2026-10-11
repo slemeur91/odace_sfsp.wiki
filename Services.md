@@ -1,6 +1,6 @@
 # Services
 
-L'intégration expose cinq actions dans le domaine `odace_sfsp`. Elles sont utilisables depuis **Outils de développement → Actions**, les scripts et les automatisations.
+L'intégration expose six actions dans le domaine `odace_sfsp`. Elles sont utilisables depuis **Outils de développement → Actions**, les scripts et les automatisations.
 
 Dans toutes les actions, l'UUID est attendu au format **logs/Jeedom** (ex. `9c0300`), et non au format étiquette.
 
@@ -11,6 +11,7 @@ Dans toutes les actions, l'UUID est attendu au format **logs/Jeedom** (ex. `9c03
 | [`add_device`](#add_device) | Ajouter un module sans passer par l'interface |
 | [`remove_device`](#remove_device) | Supprimer un module |
 | [`bind_device`](#bind_device) | Envoyer la trame d'association |
+| [`test_send`](#test_send) | Envoyer une commande et obtenir la trace de l'émission (diagnostic) |
 
 ## `send_command`
 
@@ -106,3 +107,38 @@ action: odace_sfsp.bind_device
 data:
   uuid: "472500"
 ```
+
+Si la trame ne peut pas être émise, l'action se termine en erreur.
+
+## `test_send`
+
+Action de diagnostic, réservée au mode contrôleur Bluetooth local. Elle envoie une commande à un module et retourne la trace de ce que l'adaptateur a réellement émis. Elle ne modifie pas l'état de l'entité : c'est la réponse du module qui le met à jour.
+
+| Champ | Requis | Description |
+|-------|--------|-------------|
+| `uuid` | Oui | UUID du module |
+| `ac` | Non | Commande : `on` (par défaut), `off`, `toggle`, `up`, `down`, `stop` |
+| `method` | Non | `hcitool` ou `mgmt` (Noyau Linux). Par défaut, la [méthode configurée](Parametres-avances#méthode-démission) |
+| `duration` | Non | Durée de diffusion en secondes, 0,5 par défaut (méthode `mgmt`) |
+| `interval_ms` | Non | Intervalle d'émission en millisecondes, 100 par défaut (méthode `mgmt`) |
+
+Dans **Outils de développement → Actions**, cocher **Renvoyer la réponse** pour lire le compte rendu.
+
+```yaml
+action: odace_sfsp.test_send
+data:
+  uuid: "472500"
+  ac: "on"
+  method: mgmt
+```
+
+Le compte rendu contient notamment :
+
+| Champ | Contenu |
+|-------|---------|
+| `success` | La trame a-t-elle été émise |
+| `steps` | Résultat de chaque étape (méthode `mgmt`) |
+| `controller` | Adresse de l'adaptateur et état d'alimentation (méthode `mgmt`) |
+| `hci_trace` | Commandes réellement passées à l'adaptateur : données émises, type d'annonce, type d'adresse, intervalle |
+
+`method` ne fait que choisir le moyen d'émission de cet essai, sans repli. Le réglage de l'intégration n'est pas modifié. C'est le compte rendu à joindre à une [issue](https://github.com/slemeur91/odace_sfsp/issues) sur un problème d'émission.

@@ -137,6 +137,7 @@ Tout se trouve dans `custom_components/odace_sfsp/`.
 | `coordinator.py` | Écoute des trames, liste des modules, apprentissage, association, désappairage |
 | `parser.py` | Décodage des trames reçues. Sans dépendance à Home Assistant. |
 | `sender.py` | Construction, signature et émission des trames |
+| `mgmt.py` | Émission par le canal de gestion du noyau, état du contrôleur, trace HCI de diagnostic |
 | `const.py` | Constantes du protocole |
 | `light.py`, `switch.py`, `cover.py`, `event.py`, `scene.py` | Entités, une plateforme par domaine |
 | `services.yaml`, `strings.json`, `translations/` | Description des services et textes de l'interface |
@@ -159,7 +160,8 @@ Une trame d'association suit un autre chemin :
 - module inconnu, mode apprentissage actif : le module est enregistré ;
 - module inconnu, mode apprentissage inactif : la demande est mémorisée 60 secondes, pour l'écran d'ajout ;
 - module connu en attente de désappairage : la trame de désappairage est envoyée ;
-- module commandable connu : la trame d'association est renvoyée, avec un délai minimal de 5 secondes entre deux envois.
+- module commandable connu et « à associer » (ajouté ou marqué à réassocier depuis moins de 30 minutes) : la trame d'association est envoyée, avec un délai minimal de 5 secondes entre deux envois ;
+- module commandable connu et déjà associé : la trame est ignorée. La trame d'association étant une bascule, la renvoyer désassocierait le module.
 
 ### Émission
 
@@ -168,13 +170,27 @@ flowchart LR
     E[Entité ou service] --> C[coordinator]
     C --> S[sender : trame + signature]
     S --> H[hcitool sur l'adaptateur local]
+    S --> K[Noyau Linux, canal de gestion]
     S --> A[Service ESPHome sur l'ESP32]
     H --> M[Module Odace]
+    K --> M
     A --> M
 ```
 
-- **Adaptateur local** : la trame est diffusée 0,5 seconde par des commandes HCI, en mode étendu d'abord, puis en mode historique si le contrôleur le refuse. Un verrou par interface empêche deux émissions de se chevaucher.
+- **Adaptateur local, méthode `hcitool`** (par défaut) : la trame est diffusée 0,5 seconde par des commandes HCI, en mode étendu d'abord, puis en mode historique si le contrôleur le refuse. L'écoute est coupée pendant l'émission.
+- **Adaptateur local, méthode Noyau Linux** (expérimentale) : la trame est confiée au noyau par son canal de gestion, avec un intervalle de 100 ms, puis retirée après 0,5 seconde. Le noyau lui fixe aussi une durée de vie de 3 secondes, pour qu'elle disparaisse même si Home Assistant s'arrête. En cas d'échec, la commande est rejouée par `hcitool`.
 - **ESP32** : le service ESPHome est appelé toutes les 100 ms pendant 0,5 seconde.
+
+Dans les deux méthodes locales, un verrou par interface empêche deux émissions de se chevaucher.
+
+#### Ce que les modules exigent de la trame
+
+Des essais sur un module `dcl` (octobre 2026) ont établi que :
+
+- les flags `02 01 04` doivent être **en tête** de la trame, avant les données fabricant. Une trame aux mêmes octets mais avec les flags à la fin est ignorée ;
+- le type d'annonce (connectable ou non) et l'adresse d'émission (réelle ou aléatoire) sont indifférents.
+
+C'est pourquoi l'API D-Bus de BlueZ (`LEAdvertisingManager1`) ne peut pas servir : elle place toujours les données fabricant avant les flags. Le canal de gestion du noyau, lui, accepte les 31 octets tels quels.
 
 ### Persistance
 

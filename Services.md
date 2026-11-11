@@ -76,7 +76,7 @@ data:
   name: "Plafonnier du salon"
 ```
 
-Cette action n'envoie pas la trame d'association. Pour un module commandable neuf, enchaîner avec `bind_device`.
+Depuis la version 2.2.1, cette action démarre l'association comme le menu **Ajouter un module** : pour un module commandable qui vient d'être détecté (appui sur son bouton dans la minute précédente), la trame d'association part aussitôt ; sinon, le module est « à associer » pendant 30 minutes et la trame part au prochain appui sur son bouton.
 
 ## `remove_device`
 
@@ -96,7 +96,7 @@ data:
 
 Envoie la trame d'association à un module commandable (`dcl`, `shutter`, `plug`, `generic`) déjà enregistré. Le module doit être en mode apprentissage : appuyer sur son bouton juste avant.
 
-À utiliser après un ajout manuel, ou si l'association a été perdue. Sans objet pour les interrupteurs.
+À utiliser après un ajout manuel, ou si l'association a été perdue. Refusée, avec une erreur, pour un interrupteur ou une scène, qui ne s'associent pas.
 
 | Champ | Requis | Description |
 |-------|--------|-------------|
@@ -112,13 +112,14 @@ Si la trame ne peut pas être émise, l'action se termine en erreur.
 
 ## `test_send`
 
-Action de diagnostic, réservée au mode contrôleur Bluetooth local. Elle envoie une commande à un module et retourne la trace de ce que l'adaptateur a réellement émis. Elle ne modifie pas l'état de l'entité : c'est la réponse du module qui le met à jour.
+Action de diagnostic, réservée au mode contrôleur Bluetooth local. Elle envoie une commande, ou une trame d'association, à un module et retourne la trace de ce que l'adaptateur a réellement émis. Elle ne modifie pas l'état de l'entité : c'est la réponse du module qui le met à jour.
 
 | Champ | Requis | Description |
 |-------|--------|-------------|
 | `uuid` | Oui | UUID du module |
-| `ac` | Non | Commande : `on` (par défaut), `off`, `toggle`, `up`, `down`, `stop` |
+| `ac` | Non | Commande : `on` (par défaut), `off`, `toggle`, `up`, `down`, `stop`, ou `pair` pour une trame d'association (voir ci-dessous) |
 | `method` | Non | `hcitool` ou `mgmt` (Noyau Linux). Par défaut, la [méthode configurée](Parametres-avances#méthode-démission) |
+| `connectable` | Non | Méthode `mgmt` seulement : émet avec l'adresse réelle de l'adaptateur au lieu d'une adresse aléatoire. `false` par défaut |
 | `duration` | Non | Durée de diffusion en secondes, 0,5 par défaut (méthode `mgmt`) |
 | `interval_ms` | Non | Intervalle d'émission en millisecondes, 100 par défaut (méthode `mgmt`) |
 
@@ -142,3 +143,26 @@ Le compte rendu contient notamment :
 | `hci_trace` | Commandes réellement passées à l'adaptateur : données émises, type d'annonce, type d'adresse, intervalle |
 
 `method` ne fait que choisir le moyen d'émission de cet essai, sans repli. Le réglage de l'intégration n'est pas modifié. C'est le compte rendu à joindre à une [issue](https://github.com/slemeur91/odace_sfsp/issues) sur un problème d'émission.
+
+### Tester l'association
+
+Avec `ac: pair`, l'action envoie une seule trame d'association, par la méthode demandée, sans passer par les étapes automatiques (marque « à associer », attente d'un appui). Elle attend ensuite la réponse du module pendant 3 secondes. Le module doit être en mode apprentissage : appuyer sur son bouton juste avant.
+
+```yaml
+action: odace_sfsp.test_send
+data:
+  uuid: "472500"
+  ac: pair
+  method: hcitool
+```
+
+Le champ `pair_reply` du compte rendu donne la réponse du module :
+
+| Valeur | Signification |
+|--------|---------------|
+| `paired` | Le module s'est associé |
+| `unpaired` | Le module était associé : la trame l'a désassocié. Un nouvel essai le réassocie |
+| `denied` | Association refusée |
+| `no_answer` | Aucune réponse en 3 secondes |
+
+La trame d'association est une bascule : chaque essai réussi change l'état d'association du module. Remettre le module en mode apprentissage avant chaque essai.

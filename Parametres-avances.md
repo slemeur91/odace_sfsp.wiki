@@ -38,15 +38,16 @@ Ce réglage ne concerne que le [mode local](Controleur-Bluetooth#mode-local-hci)
 | Méthode | Fonctionnement |
 |---------|----------------|
 | `hcitool` (par défaut) | Méthode d'origine, héritée du plugin Jeedom. L'intégration envoie des commandes directement à l'adaptateur, en coupant l'écoute Bluetooth de Home Assistant le temps de l'émission (environ 0,6 seconde). |
-| `Noyau Linux` (expérimentale, depuis la version 2.2.0) | L'intégration confie la trame au noyau, par le canal que BlueZ utilise lui-même. L'écoute n'est pas interrompue, le noyau choisit seul entre Bluetooth 4 et Bluetooth 5, et l'outil `hcitool` n'est plus nécessaire. |
+| `Noyau Linux` (expérimentale, depuis la version 2.2.0) | L'intégration confie la trame au noyau, par le canal que BlueZ utilise lui-même. L'écoute n'est pas interrompue et le noyau choisit seul entre Bluetooth 4 et Bluetooth 5. `hcitool` reste utilisé pour les trames d'association (voir ci-dessous). |
 
 Avec la méthode Noyau Linux :
 
 - si l'émission échoue, la commande est rejouée par `hcitool` et un avertissement `émission par le noyau en échec, repli sur hcitool` apparaît dans les journaux ;
 - l'état de l'interface est lu par le noyau, qui sert aussi à la rallumer si elle est éteinte ;
-- l'annonce est émise avec une adresse aléatoire, ce que les modules acceptent.
+- l'annonce est émise avec une adresse aléatoire, ce que les modules acceptent pour une commande ;
+- les **trames d'association** partent par `hcitool`, avec l'adresse réelle de l'adaptateur : un module ne répond pas à une trame d'association émise avec une adresse aléatoire (constaté en version 2.2.0, corrigé en 2.2.1). Si `hcitool` est absent, l'intégration essaie en dernier recours une annonce connectable par le noyau, qui utilise l'adresse réelle ; ce repli n'a pas encore été vérifié sur matériel.
 
-La méthode Noyau Linux a été validée sur des modules `dcl`, avec un adaptateur USB Bluetooth 4. Elle a vocation à devenir la méthode par défaut : les retours sont les bienvenus, sur d'autres modules et d'autres adaptateurs, par une [issue](https://github.com/slemeur91/odace_sfsp/issues). Le service [`test_send`](Services#test_send) fournit la trace à joindre.
+La méthode Noyau Linux a été validée sur des modules `dcl`, avec un adaptateur USB Bluetooth 4. Elle a vocation à devenir la méthode par défaut : les retours sont les bienvenus, sur d'autres modules et d'autres adaptateurs, par une [issue](https://github.com/slemeur91/odace_sfsp/issues). Le service [`test_send`](Services#test_send) fournit la trace à joindre ; avec `ac: pair`, il permet aussi de [tester l'association](Services#tester-lassociation) par chaque méthode.
 
 Changer de méthode recharge l'intégration. Les associations ne sont pas touchées.
 

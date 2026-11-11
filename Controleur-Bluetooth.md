@@ -21,7 +21,7 @@ Le mode local est le plus simple à mettre en place. Le mode ESPHome permet de p
 
 ## Mode local (HCI)
 
-L'intégration liste les adaptateurs détectés avec leur adresse MAC, typiquement `hci0`. Choisir l'adaptateur et valider.
+L'intégration liste les adaptateurs détectés avec leur adresse MAC, typiquement `hci0`, et présélectionne le premier adaptateur réel. Choisir l'adaptateur et valider. Une interface fantôme, d'adresse `00:00:00:00:00:00`, est refusée : elle n'émet rien et signerait les trames avec une MAC nulle.
 
 <p>
   <img src="images/ajout-controleur-hci-1.png" alt="Ajout d'un contrôleur HCI, étape 1" width="49%" align="top">
@@ -36,23 +36,26 @@ L'intégration liste les adaptateurs détectés avec leur adresse MAC, typiqueme
 
 ### Interface `hci` qui change au redémarrage
 
-Sous Linux, un adaptateur peut être renuméroté (`hci0` devient `hci1`) après un redémarrage ou un rebranchement USB. L'intégration gère ce cas sans intervention :
+Sous Linux, un adaptateur peut être renuméroté (`hci0` devient `hci1`) après un redémarrage ou un rebranchement USB, parfois en laissant une interface fantôme d'adresse `00:00:00:00:00:00`. L'intégration gère ce cas sans intervention :
 
 - au démarrage, elle vérifie que l'interface configurée répond ;
 - sinon, elle bascule sur une interface opérationnelle, en priorité celle de l'adaptateur physique choisi (reconnu par sa propre adresse MAC, même si une autre adresse a été saisie dans les Paramètres avancés), et met la configuration à jour ;
+- si aucune interface ne répond, elle rallume un adaptateur réel éteint, celui déjà connu en priorité ;
 - avant chaque envoi, elle vérifie que l'interface existe toujours.
 
 Un avertissement `n'est pas opérationnelle (DOWN ou disparue) → basculement sur hciX` apparaît alors dans les journaux.
+
+Le noyau ne publie pas l'adresse des adaptateurs dans `/sys/class/bluetooth` : elle est lue par `hciconfig`, ou par le canal de gestion du noyau avec la méthode Noyau Linux. Jusqu'à la version 2.2.0, l'intégration la cherchait dans sysfs et ne reconnaissait donc pas son adaptateur après une renumérotation.
 
 Si l'interface est présente mais éteinte et qu'aucune autre ne répond, l'intégration tente de la rallumer, une fois par minute au plus, puis rejoue la commande.
 
 ### Bluetooth 4 et Bluetooth 5
 
-Les contrôleurs Bluetooth 5 refusent les commandes d'émission historiques une fois passés en mode étendu. L'intégration tente donc d'abord l'émission étendue, puis se replie sur les commandes Bluetooth 4 si le contrôleur la refuse. Aucun réglage n'est nécessaire.
+Les contrôleurs Bluetooth 5 refusent les commandes d'émission historiques une fois passés en mode étendu. L'intégration tente donc d'abord l'émission étendue, puis se replie sur les commandes Bluetooth 4 si le contrôleur la refuse. Aucun réglage n'est nécessaire. Si les deux sont refusées, la commande est signalée en erreur : rien n'a été émis.
 
 ### Méthode d'émission
 
-Par défaut, l'intégration émet avec l'outil `hcitool`, comme le plugin Jeedom dont elle est issue. Depuis la version 2.2.0, une seconde méthode, **Noyau Linux**, est proposée à titre expérimental : elle n'interrompt pas l'écoute Bluetooth de Home Assistant et ne dépend plus de `hcitool`. Elle se choisit dans les [Paramètres avancés](Parametres-avances#méthode-démission).
+Par défaut, l'intégration émet avec l'outil `hcitool`, comme le plugin Jeedom dont elle est issue. Depuis la version 2.2.0, une seconde méthode, **Noyau Linux**, est proposée à titre expérimental : elle n'interrompt pas l'écoute Bluetooth de Home Assistant. Les trames d'association, elles, passent toujours par `hcitool`. Elle se choisit dans les [Paramètres avancés](Parametres-avances#méthode-démission).
 
 ### Commandes simultanées
 

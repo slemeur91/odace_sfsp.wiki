@@ -160,8 +160,10 @@ Une trame d'association suit un autre chemin :
 - module inconnu, mode apprentissage actif : le module est enregistré ;
 - module inconnu, mode apprentissage inactif : la demande est mémorisée 60 secondes, pour l'écran d'ajout ;
 - module connu en attente de désappairage : la trame de désappairage est envoyée ;
-- module commandable connu et « à associer » (ajouté ou marqué à réassocier depuis moins de 30 minutes) : la trame d'association est envoyée, avec un délai minimal de 5 secondes entre deux envois ;
+- module commandable connu et « à associer » (ajouté ou marqué à réassocier depuis moins de 30 minutes) : la trame d'association est envoyée, avec un délai minimal de 5 secondes entre deux envois. La marque est enregistrée dans l'entrée de configuration et survit à un redémarrage ;
 - module commandable connu et déjà associé : la trame est ignorée. La trame d'association étant une bascule, la renvoyer désassocierait le module.
+
+Un module ajouté depuis la liste des modules détectés reçoit la trame d'association environ une seconde après l'ajout, sans attendre un nouvel appui. C'est le comportement du plugin Jeedom.
 
 ### Émission
 
@@ -178,7 +180,7 @@ flowchart LR
 ```
 
 - **Adaptateur local, méthode `hcitool`** (par défaut) : la trame est diffusée 0,5 seconde par des commandes HCI, en mode étendu d'abord, puis en mode historique si le contrôleur le refuse. L'écoute est coupée pendant l'émission.
-- **Adaptateur local, méthode Noyau Linux** (expérimentale) : la trame est confiée au noyau par son canal de gestion, avec un intervalle de 100 ms, puis retirée après 0,5 seconde. Le noyau lui fixe aussi une durée de vie de 3 secondes, pour qu'elle disparaisse même si Home Assistant s'arrête. En cas d'échec, la commande est rejouée par `hcitool`.
+- **Adaptateur local, méthode Noyau Linux** (expérimentale) : la trame est confiée au noyau par son canal de gestion, avec un intervalle de 100 ms, puis retirée après 0,5 seconde. Le noyau lui fixe aussi une durée de vie de 3 secondes, pour qu'elle disparaisse même si Home Assistant s'arrête. En cas d'échec, la commande est rejouée par `hcitool`. Les trames d'association passent toujours par `hcitool` (voir ci-dessous).
 - **ESP32** : le service ESPHome est appelé toutes les 100 ms pendant 0,5 seconde.
 
 Dans les deux méthodes locales, un verrou par interface empêche deux émissions de se chevaucher.
@@ -188,7 +190,9 @@ Dans les deux méthodes locales, un verrou par interface empêche deux émission
 Des essais sur un module `dcl` (octobre 2026) ont établi que :
 
 - les flags `02 01 04` doivent être **en tête** de la trame, avant les données fabricant. Une trame aux mêmes octets mais avec les flags à la fin est ignorée ;
-- le type d'annonce (connectable ou non) et l'adresse d'émission (réelle ou aléatoire) sont indifférents.
+- pour une **commande**, le type d'annonce (connectable ou non) et l'adresse d'émission (réelle ou aléatoire) sont indifférents.
+
+Pour une **trame d'association** en revanche, un module n'a pas répondu à une trame émise par le noyau, donc avec une adresse aléatoire, alors que la même trame émise par `hcitool`, avec l'adresse réelle de l'adaptateur, l'a associé aussitôt (novembre 2026). L'intégration émet donc les trames d'association par `hcitool` quelle que soit la méthode choisie.
 
 C'est pourquoi l'API D-Bus de BlueZ (`LEAdvertisingManager1`) ne peut pas servir : elle place toujours les données fabricant avant les flags. Le canal de gestion du noyau, lui, accepte les 31 octets tels quels.
 

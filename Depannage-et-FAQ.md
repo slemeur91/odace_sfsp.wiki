@@ -22,7 +22,7 @@ Aller dans **Paramètres → Système → Journaux** et filtrer sur `odace_sfsp`
 | `Odace SFSP RX uuid=… model=… data=…` | Trame reçue d'un module |
 | `Odace SFSP TX […] uuid=… ac=…` | Commande envoyée |
 | `Send to BLE […]: …` | Trame hexadécimale émise |
-| `Odace SFSP PAIR […] envoyé → uuid=…` | Trame d'association envoyée |
+| `Association de <uuid> : …` | Étapes d'une association : appui reçu, trame envoyée, réponse du module. Voir [Suivre l'association](Gestion-des-modules#suivre-lassociation-dans-les-journaux) |
 | `Binding de … mémorisé` | Module vu en mode apprentissage |
 | `Frame from unknown device … - ignored` | Trame d'un module non enregistré |
 | `pairing ok`, `pairing denied`, `paired`, `unpaired` | Réponse du module à une association |
@@ -41,6 +41,15 @@ Deux questions suffisent à orienter la plupart des diagnostics :
 - La réception passe par l'intégration **Bluetooth** de Home Assistant : vérifier que l'adaptateur ou le proxy ESP32 y est actif et à portée du module.
 - À défaut, ajouter le module en [saisie manuelle](Gestion-des-modules#saisie-manuelle) avec l'UUID de son étiquette.
 
+### Le module ajouté reste en mode apprentissage
+
+Le module clignote toujours après **Ajouter un module** et n'obéit pas.
+
+- Lire les lignes `Association de <uuid> : …` dans les journaux : elles indiquent si l'appui a été reçu, si la trame est partie et si le module a répondu.
+- `aucune réponse du module` : vérifier qu'il clignote encore, puis appuyer à nouveau sur son bouton. La trame repart tant qu'il est « à associer » (30 minutes).
+- `module déjà associé, rien n'est envoyé` : utiliser **Configurer → Réassocier un module**.
+- Avant la version 2.2.1, la méthode **Noyau Linux** ne pouvait pas associer un module : mettre à jour.
+
 ### L'état remonte, mais les commandes sont sans effet
 
 Le module ne reconnaît pas le contrôleur.
@@ -53,13 +62,17 @@ Le module ne reconnaît pas le contrôleur.
 ### Aucune trame n'est émise
 
 - **Mode local** : un message `hcitool failed` indique que l'outil est absent ou que l'adaptateur est inaccessible. En machine virtuelle, vérifier que la clé USB est bien passée à la VM.
+- `hcitool bloqué plus de 5 s` : l'adaptateur ne répond plus (clé USB qui décroche). Débrancher et rebrancher l'adaptateur, ou redémarrer l'hôte.
+- `le contrôleur refuse la trame en mode legacy` : l'adaptateur Bluetooth 5 a refusé l'émission. La commande est signalée en erreur ; essayer la méthode **Noyau Linux**.
 - **Mode ESPHome** : un message `Service ESPHome '…' introuvable` indique que le firmware n'expose pas le service ou que l'ESP32 est hors ligne. Voir [Configuration ESPHome](Configuration-ESPHome#en-cas-de-problème).
 
 ### Les commandes cessent après un redémarrage (mode local)
 
-L'interface `hci` a probablement été renumérotée. L'intégration bascule seule sur la bonne interface et le signale par un avertissement `basculement sur hciX`. Si ce n'est pas le cas, resélectionner l'adaptateur via **Configurer → Modifier le contrôleur Bluetooth**, puis vérifier la MAC dans les paramètres avancés.
+L'interface `hci` a probablement été renumérotée, souvent avec une interface fantôme d'adresse `00:00:00:00:00:00` à côté de l'adaptateur réel. L'intégration bascule seule sur la bonne interface et le signale par un avertissement `basculement sur hciX`. Un adaptateur réel éteint est rallumé. Avant la version 2.2.1, cette détection échouait : mettre à jour.
 
-Si le problème persiste, essayer la méthode d'émission **Noyau Linux** dans les [Paramètres avancés](Parametres-avances#méthode-démission) : elle ne dépend pas de `hcitool` et lit l'état de l'adaptateur directement auprès du noyau.
+Si ce n'est pas le cas, resélectionner l'adaptateur via **Configurer → Modifier le contrôleur Bluetooth** (l'interface fantôme y est refusée), puis vérifier la MAC dans les paramètres avancés.
+
+Si le problème persiste, essayer la méthode d'émission **Noyau Linux** dans les [Paramètres avancés](Parametres-avances#méthode-démission) : elle lit l'état de l'adaptateur directement auprès du noyau.
 
 ### Un module ne répond que de temps en temps
 

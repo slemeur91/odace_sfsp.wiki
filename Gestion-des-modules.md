@@ -22,7 +22,23 @@ Tout se passe dans **Paramètres → Appareils et services → Schneider Odace S
 
 <img src="images/menu-ajout-module.png" alt="Ajout d'un module" width="480">
 
-L'entité est créée immédiatement. Pour les modules commandables (`dcl`, `generic`, `shutter`, `plug`), la trame d'association est envoyée automatiquement tant que le module clignote encore. S'il a cessé de clignoter, appuyer à nouveau sur son bouton dans les 30 minutes : la trame part à l'appui, voir [Réassocier un module](#réassocier-un-module).
+L'entité est créée immédiatement. Pour les modules commandables (`dcl`, `generic`, `shutter`, `plug`) choisis dans la liste des modules détectés, la trame d'association est envoyée environ une seconde après la validation, comme avec Jeedom. Le type du module est alors repris de sa trame, même si le champ **Modèle** indique autre chose. Si le module a cessé de clignoter, appuyer à nouveau sur son bouton dans les 30 minutes : la trame part à l'appui, voir [Réassocier un module](#réassocier-un-module).
+
+### Suivre l'association dans les journaux
+
+Chaque étape est écrite dans les journaux de Home Assistant, sans activer le mode débogage :
+
+| Message | Signification |
+|---------|---------------|
+| `Association de <uuid> : module en mode association → envoi immédiat de la trame d'association` | Module ajouté depuis la liste des modules détectés |
+| `Association de <uuid> : en attente d'un appui sur le bouton du module (30 min)` | Module ajouté manuellement, ou à réassocier |
+| `Association de <uuid> : appui sur le bouton reçu → envoi de la trame d'association` | Le module « à associer » s'est signalé |
+| `Association de <uuid> : trame d'association envoyée […]` | Trame émise, réponse attendue |
+| `Association de <uuid> : réussie, le module a répondu « associé »` | Terminé |
+| `Association de <uuid> : aucune réponse du module après 5 s…` (avertissement) | Vérifier que le module clignote, puis appuyer à nouveau sur son bouton |
+| `Association de <uuid> : appui sur le bouton reçu mais module déjà associé, rien n'est envoyé` | Module déjà associé : utiliser **Réassocier un module** s'il n'obéit pas |
+
+En cas de problème, ces lignes suffisent à savoir à quelle étape l'association s'arrête.
 
 Si la liste est vide, l'écran a été ouvert avant l'appui ou plus de 60 secondes après. Fermer la fenêtre, appuyer à nouveau sur le module et rouvrir.
 
@@ -34,7 +50,7 @@ Si la liste est vide, l'écran a été ouvert avant l'appui ou plus de 60 second
 | Format de l'UUID saisi | **Logs/Jeedom** (ex. `9c0300`) ou **étiquette module** (ex. `00039c`, octets inversés, converti automatiquement). |
 | UUID | 6 caractères hexadécimaux. Ignoré si un module détecté est sélectionné. |
 | Nom | Laisser vide pour un nom automatique, `Odace SFSP <type> <uuid>`. |
-| Modèle | `dcl`, `switch`, `shutter`, `generic`, `plug` ou `scene`. Voir [Types de modules et entités](Types-de-modules-et-entites). |
+| Modèle | `dcl`, `switch`, `shutter`, `generic`, `plug` ou `scene`. Ignoré si un module détecté est sélectionné : son type est connu par sa trame. Voir [Types de modules et entités](Types-de-modules-et-entites). |
 | Adresse MAC BLE du module | Optionnelle. Complétée automatiquement à la première trame reçue. |
 
 ### Saisie manuelle
@@ -47,7 +63,7 @@ Pour ajouter beaucoup de modules d'un coup, utiliser l'[import](Parametres-avanc
 
 La trame d'association est une **bascule** : elle associe un module libre, mais désassocie un module déjà associé. Depuis la version 2.1.1, l'intégration ne l'envoie donc plus à chaque appui sur le bouton d'un module connu, mais seulement à un module « à associer ».
 
-Un module est « à associer » pendant 30 minutes :
+Un module est « à associer » pendant 30 minutes, y compris si Home Assistant redémarre entre-temps (depuis la version 2.2.1) :
 
 - après son ajout par **Ajouter un module** ;
 - après **Configurer → Réassocier un module**, à utiliser pour un module réinitialisé ou qui n'obéit plus.
@@ -59,6 +75,8 @@ Si le module était encore associé (supprimé de Home Assistant sans désappair
 <img src="images/reassocier-module.png" alt="Réassocier un module" width="480">
 
 L'action [`odace_sfsp.bind_device`](Services#bind_device) envoie toujours la trame immédiatement, pendant que le module est en mode apprentissage.
+
+Avec la méthode d'émission **Noyau Linux**, les trames d'association partent quand même par `hcitool` : voir [Paramètres avancés](Parametres-avances#méthode-démission).
 
 Les interrupteurs (`switch`) ne s'associent pas : ils ne font qu'émettre.
 
@@ -74,7 +92,7 @@ Choisir le module, puis modifier ses champs.
 - **Nom ou MAC seuls** : l'appareil est simplement mis à jour. Un changement de nom recharge l'intégration pour renommer aussi l'entité.
 - **Type ou UUID** : l'appareil et son entité sont supprimés, puis recréés. Aucune entité orpheline ne subsiste, mais l'identifiant d'entité et les automatisations qui s'y réfèrent sont à vérifier. Un changement de type recharge l'intégration.
 
-L'écran rappelle l'UUID actuel et son équivalent au format étiquette.
+L'écran rappelle l'UUID actuel et son équivalent au format étiquette. Un UUID déjà utilisé par un autre module est refusé.
 
 ## Supprimer un module
 

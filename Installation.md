@@ -11,7 +11,7 @@
 
 L'intégration ne demande aucune dépendance Python supplémentaire.
 
-En mode adaptateur local, l'envoi des commandes passe par l'outil `hcitool` de BlueZ, qui doit donc être disponible sur la machine qui héberge Home Assistant. Depuis la version 2.2.0, la méthode d'émission expérimentale **Noyau Linux** s'en passe : voir [Paramètres avancés](Parametres-avances#méthode-démission).
+En mode adaptateur local, l'envoi des commandes passe par l'outil `hcitool` de BlueZ, qui doit donc être disponible sur la machine qui héberge Home Assistant. La méthode d'émission expérimentale **Noyau Linux**, disponible depuis la version 2.2.0, s'en passe pour les commandes, mais `hcitool` reste nécessaire pour associer les modules : voir [Paramètres avancés](Parametres-avances#méthode-démission).
 
 ## Installation via HACS
 

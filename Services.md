@@ -76,6 +76,8 @@ data:
   name: "Plafonnier du salon"
 ```
 
+Un UUID déjà enregistré est refusé : pour changer un module existant, utiliser le menu **Modifier un module**.
+
 Depuis la version 2.2.1, cette action démarre l'association comme le menu **Ajouter un module** : pour un module commandable qui vient d'être détecté (appui sur son bouton dans la minute précédente), la trame d'association part aussitôt ; sinon, le module est « à associer » pendant 30 minutes et la trame part au prochain appui sur son bouton.
 
 ## `remove_device`

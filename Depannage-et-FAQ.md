@@ -134,4 +134,4 @@ Ouvrir une issue sur le [dépôt GitHub](https://github.com/slemeur91/odace_sfsp
 - les logs de débogage ;
 - la version de l'intégration et celle de Home Assistant.
 
-Avant de publier des logs, masquer la clé Jeedom : elle apparaît dans la ligne `Building pairing data with key`.
+Depuis la version 2.2.2, la clé Jeedom est masquée dans les logs de l'intégration. Avec une version antérieure, la masquer avant de publier des logs : elle apparaît lors d'une association, notamment dans les lignes `Send to BLE` et `Final payload is`, ainsi que dans le compte rendu de `test_send` avec `ac: pair`.

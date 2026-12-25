@@ -67,7 +67,9 @@ L'ESP32 doit aussi apparaître comme source dans l'intégration **Bluetooth** de
 
 ## Fonctionnement
 
-À chaque commande, l'intégration appelle le service toutes les 100 ms pendant 500 ms. La trame est ainsi diffusée plusieurs fois, ce qui laisse au module le temps de la capter.
+À chaque commande, l'intégration appelle le service une fois. Le firmware ci-dessus diffuse alors la trame pendant 500 ms, ce qui laisse au module le temps de la capter. Les commandes sont envoyées l'une après l'autre, à raison d'environ 0,55 seconde chacune.
+
+Si un firmware personnel n'émet que brièvement à chaque appel et que des commandes sont perdues, augmenter **Nombre d'appels du service par commande** dans **Configurer → Réseau** (de 1 à 10). Jusqu'à la version 2.2.1, le service était appelé cinq fois par commande.
 
 L'intégration retrouve l'action Home Assistant à partir du nom de l'appareil ESPHome. Si ce nom ne correspond pas, elle cherche parmi les actions `esphome.*` celle qui se termine par le nom du service.
 

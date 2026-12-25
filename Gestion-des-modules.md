@@ -119,7 +119,7 @@ Choisir le module, puis le mode de suppression.
 | Le module confirme le désappairage | L'appareil est supprimé de Home Assistant |
 | Le module répond « associé » | Il n'était pas associé et vient de l'être : il est conservé. Relancer le désappairage et appuyer de nouveau |
 | Pas de réponse du module | Le module est conservé. Rapprocher le contrôleur ou réessayer |
-| Pas d'appui dans les 60 secondes | Le désappairage est annulé, le module est conservé |
+| Pas d'appui dans les 60 secondes, ou fenêtre fermée avant l'appui | Le désappairage est annulé, le module est conservé |
 
 Le module n'est jamais supprimé sans confirmation de sa part. Le désappairage n'est proposé que pour les modules commandables (`dcl`, `shutter`, `plug`, `generic`).
 

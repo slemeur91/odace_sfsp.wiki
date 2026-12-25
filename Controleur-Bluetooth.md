@@ -38,12 +38,12 @@ L'intégration liste les adaptateurs détectés avec leur adresse MAC, typiqueme
 
 Sous Linux, un adaptateur peut être renuméroté (`hci0` devient `hci1`) après un redémarrage ou un rebranchement USB, parfois en laissant une interface fantôme d'adresse `00:00:00:00:00:00`. L'intégration gère ce cas sans intervention :
 
-- au démarrage, elle vérifie que l'interface configurée répond ;
+- au démarrage, elle vérifie que l'interface configurée répond et, depuis la version 2.2.2, qu'elle porte bien l'adresse de l'adaptateur choisi (deux adaptateurs réels peuvent être intervertis) ;
 - sinon, elle bascule sur une interface opérationnelle, en priorité celle de l'adaptateur physique choisi (reconnu par sa propre adresse MAC, même si une autre adresse a été saisie dans les Paramètres avancés), et met la configuration à jour ;
 - si aucune interface ne répond, elle rallume un adaptateur réel éteint, celui déjà connu en priorité ;
 - avant chaque envoi, elle vérifie que l'interface existe toujours.
 
-Un avertissement `n'est pas opérationnelle (DOWN ou disparue) → basculement sur hciX` apparaît alors dans les journaux.
+Un avertissement `n'est pas opérationnelle (DOWN ou disparue) ou n'est plus l'adaptateur choisi → basculement sur hciX` apparaît alors dans les journaux.
 
 Le noyau ne publie pas l'adresse des adaptateurs dans `/sys/class/bluetooth` : elle est lue par `hciconfig`, ou par le canal de gestion du noyau avec la méthode Noyau Linux. Jusqu'à la version 2.2.0, l'intégration la cherchait dans sysfs et ne reconnaissait donc pas son adaptateur après une renumérotation.
 

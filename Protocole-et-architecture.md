@@ -134,13 +134,30 @@ Tout se trouve dans `custom_components/odace_sfsp/`.
 |---------|------|
 | `__init__.py` | Mise en place de l'entrée, appareil passerelle, enregistrement des services |
 | `config_flow.py` | Ajout du contrôleur et menu **Configurer** |
-| `coordinator.py` | Écoute des trames, liste des modules, apprentissage, association, désappairage |
-| `parser.py` | Décodage des trames reçues. Sans dépendance à Home Assistant. |
+| `coordinator.py` | Écoute des trames, liste des modules, apprentissage, scènes, envoi des commandes |
+| `pairing.py` | Association et désappairage |
+| `adapter.py` | Contrôleur Bluetooth local : choix de l'interface, rallumage, nouvel essai |
+| `parser.py` | Décodage des trames reçues |
 | `sender.py` | Construction, signature et émission des trames |
 | `mgmt.py` | Émission par le canal de gestion du noyau, état du contrôleur, trace HCI de diagnostic |
 | `const.py` | Constantes du protocole |
+| `entity.py` | Base commune des entités |
 | `light.py`, `switch.py`, `cover.py`, `event.py`, `scene.py` | Entités, une plateforme par domaine |
 | `services.yaml`, `strings.json`, `translations/` | Description des services et textes de l'interface |
+
+### Tests
+
+Les tests du dossier `tests/` se lancent sans Home Assistant ni matériel, avec Python 3.13 ou plus récent :
+
+```bash
+pip install pytest cryptography voluptuous
+```
+
+```bash
+pytest tests
+```
+
+Home Assistant, `hcitool` et `hciconfig` y sont simulés. Un essai sur un vrai module reste nécessaire avant de publier une version.
 
 ### Réception
 

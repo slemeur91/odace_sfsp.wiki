@@ -57,6 +57,8 @@ data:
 
 Si un module s'est signalé dans les 60 secondes précédant l'appel, il est enregistré immédiatement, sans nouvel appui.
 
+Avec plusieurs contrôleurs, le module est enregistré sur un seul : le premier configuré. Pour en choisir un autre, passer par **Configurer → Ajouter un module** de ce contrôleur.
+
 ## `add_device`
 
 Ajoute un module à partir de ses caractéristiques.

@@ -71,7 +71,7 @@ L'ESP32 doit aussi apparaître comme source dans l'intégration **Bluetooth** de
 
 Si un firmware personnel n'émet que brièvement à chaque appel et que des commandes sont perdues, augmenter **Nombre d'appels du service par commande** dans **Configurer → Réseau** (de 1 à 10). Jusqu'à la version 2.2.1, le service était appelé cinq fois par commande.
 
-L'intégration retrouve l'action Home Assistant à partir du nom de l'appareil ESPHome. Si ce nom ne correspond pas, elle cherche parmi les actions `esphome.*` celle qui se termine par le nom du service.
+L'intégration retrouve l'action Home Assistant à partir du nom de l'appareil ESPHome. S'il n'y a qu'un seul ESP32 et que ce nom ne correspond pas, elle cherche parmi les actions `esphome.*` celle qui se termine par le nom du service. Avec plusieurs ESP32, elle affiche une erreur plutôt que d'utiliser un autre appareil (depuis la version 2.3.0).
 
 L'adresse MAC Bluetooth est lue dans les informations de l'appareil ESPHome. Si elle n'y figure pas, elle est déduite de l'adresse MAC Wi-Fi (Wi-Fi + 2, convention des ESP32).
 
@@ -80,6 +80,8 @@ L'adresse MAC Bluetooth est lue dans les informations de l'appareil ESPHome. Si 
 | Message dans les journaux | Cause probable |
 |---------------------------|----------------|
 | `Service ESPHome 'odace_send' introuvable` | Le firmware n'expose pas le service, ou l'ESP32 est hors ligne. Le message liste les actions ESPHome disponibles. |
+| `ESP32 '…' hors ligne` | L'ESP32 n'est pas connecté à Home Assistant. Vérifier son alimentation et le Wi-Fi. |
+| `Échec de l'envoi par l'ESP32 '…'` | L'appel du service a échoué. La cause est indiquée à la suite du message. |
 | `MAC BT ESP32 introuvable` | La MAC n'a pas pu être détectée. La relever dans les logs ESPHome et la saisir dans les [Paramètres avancés](Parametres-avances). |
 | `Config entry ESPHome introuvable` | L'appareil ESPHome a été supprimé puis recréé. Le resélectionner via **Configurer → Modifier la configuration ESPHome API**. |
 
